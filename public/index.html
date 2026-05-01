@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Job Application Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#17211d",
+              moss: "#4d6b53",
+              mint: "#e7f5eb",
+              clay: "#b56a45",
+              gold: "#f6c85f"
+            },
+            boxShadow: {
+              soft: "0 18px 45px rgba(23, 33, 29, 0.12)"
+            }
+          }
+        }
+      };
+    </script>
+  </head>
+  <body class="min-h-screen bg-[#f7f4ee] text-ink">
+    <main class="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6 lg:px-8">
+      <section id="authShell" class="mx-auto grid w-full max-w-5xl flex-1 items-center gap-6 py-8 lg:grid-cols-[1fr_420px]">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-[0.18em] text-moss">Persistent tracker</p>
+          <h1 class="mt-2 text-4xl font-bold tracking-normal sm:text-5xl">Job Application Tracker</h1>
+          <p class="mt-4 max-w-2xl text-lg leading-8 text-black/65">Keep every job application, reminder, and status update in one private workspace backed by PostgreSQL.</p>
+        </div>
+
+        <form id="authForm" class="rounded-lg border border-black/10 bg-white p-5 shadow-soft">
+          <div class="mb-5 flex rounded-md bg-black/5 p-1">
+            <button type="button" id="loginModeButton" class="flex-1 rounded px-3 py-2 text-sm font-bold">Log in</button>
+            <button type="button" id="signupModeButton" class="flex-1 rounded px-3 py-2 text-sm font-bold">Sign up</button>
+          </div>
+
+          <label id="nameField" class="mb-4 hidden">
+            <span class="mb-1 block text-sm font-semibold">Name</span>
+            <input id="nameInput" class="w-full rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" placeholder="Your name" />
+          </label>
+
+          <label class="mb-4 block">
+            <span class="mb-1 block text-sm font-semibold">Email</span>
+            <input id="emailInput" type="email" required class="w-full rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" placeholder="you@example.com" />
+          </label>
+
+          <label id="passwordField" class="mb-4 block">
+            <span class="mb-1 block text-sm font-semibold">Password</span>
+            <input id="passwordInput" type="password" required minlength="8" class="w-full rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" placeholder="At least 8 characters" />
+          </label>
+
+          <label id="resetPasswordField" class="mb-4 hidden">
+            <span class="mb-1 block text-sm font-semibold">New password</span>
+            <input id="resetPasswordInput" type="password" minlength="8" class="w-full rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" placeholder="At least 8 characters" />
+          </label>
+
+          <p id="authError" class="mb-4 hidden rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700"></p>
+          <p id="authNotice" class="mb-4 hidden rounded-md bg-mint px-3 py-2 text-sm font-medium text-moss"></p>
+          <button id="authSubmitButton" class="w-full rounded-md bg-ink px-4 py-3 text-sm font-bold text-white transition hover:bg-moss">Log in</button>
+          <button type="button" id="forgotPasswordButton" class="mt-3 w-full rounded-md border border-black/10 px-4 py-2 text-sm font-semibold hover:bg-black/5">Forgot password?</button>
+        </form>
+      </section>
+
+      <section id="appShell" class="hidden flex-col gap-6">
+        <header class="flex flex-col gap-4 border-b border-black/10 pb-5 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p id="userLabel" class="text-sm font-semibold uppercase tracking-[0.18em] text-moss">Applications</p>
+            <h1 class="mt-2 text-3xl font-bold tracking-normal sm:text-4xl">Job Application Tracker</h1>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="showFormButton" class="inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white shadow-soft transition hover:bg-moss">
+              <span aria-hidden="true">+</span>
+              Add application
+            </button>
+            <button id="notificationButton" class="rounded-md border border-black/10 bg-white px-4 py-2 text-sm font-semibold hover:bg-black/5">Enable notifications</button>
+            <button id="logoutButton" class="rounded-md border border-black/10 bg-white px-4 py-2 text-sm font-semibold hover:bg-black/5">Log out</button>
+          </div>
+        </header>
+
+        <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Application status summary">
+          <article class="rounded-lg border border-black/10 bg-white p-4 shadow-sm">
+            <p class="text-sm font-medium text-black/55">Total</p>
+            <p id="countTotal" class="mt-2 text-3xl font-bold">0</p>
+          </article>
+          <article class="rounded-lg border border-black/10 bg-white p-4 shadow-sm">
+            <p class="text-sm font-medium text-black/55">Applied</p>
+            <p id="countApplied" class="mt-2 text-3xl font-bold">0</p>
+          </article>
+          <article class="rounded-lg border border-black/10 bg-white p-4 shadow-sm">
+            <p class="text-sm font-medium text-black/55">Interview</p>
+            <p id="countInterview" class="mt-2 text-3xl font-bold">0</p>
+          </article>
+          <article class="rounded-lg border border-black/10 bg-white p-4 shadow-sm">
+            <p class="text-sm font-medium text-black/55">Offer</p>
+            <p id="countOffer" class="mt-2 text-3xl font-bold">0</p>
+          </article>
+          <article class="rounded-lg border border-black/10 bg-white p-4 shadow-sm">
+            <p class="text-sm font-medium text-black/55">Rejected</p>
+            <p id="countRejected" class="mt-2 text-3xl font-bold">0</p>
+          </article>
+        </section>
+
+        <section class="grid flex-1 gap-5 lg:grid-cols-[380px_1fr]">
+          <div class="space-y-5">
+            <form id="applicationForm" class="hidden h-fit rounded-lg border border-black/10 bg-white p-5 shadow-sm lg:block">
+              <div class="mb-5 flex items-center justify-between gap-4">
+                <h2 id="formTitle" class="text-xl font-bold">Add application</h2>
+                <button type="button" id="cancelEditButton" class="hidden rounded-md border border-black/10 px-3 py-2 text-sm font-semibold hover:bg-black/5">Cancel</button>
+              </div>
+
+              <input type="hidden" id="applicationId" />
+
+              <label class="mb-4 block">
+                <span class="mb-1 block text-sm font-semibold">Company</span>
+                <input id="companyInput" required class="w-full rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" placeholder="Company name" />
+              </label>
+
+              <label class="mb-4 block">
+                <span class="mb-1 block text-sm font-semibold">Role</span>
+                <input id="roleInput" required class="w-full rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" placeholder="Product Designer" />
+              </label>
+
+              <label class="mb-4 block">
+                <span class="mb-1 block text-sm font-semibold">Job link</span>
+                <input id="linkInput" type="url" class="w-full rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" placeholder="https://..." />
+              </label>
+
+              <label class="mb-4 block">
+                <span class="mb-1 block text-sm font-semibold">Status</span>
+                <select id="statusInput" class="w-full rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20">
+                  <option>Applied</option>
+                  <option>Interview</option>
+                  <option>Offer</option>
+                  <option>Rejected</option>
+                </select>
+              </label>
+
+              <label class="mb-4 block">
+                <span class="mb-1 block text-sm font-semibold">Notes</span>
+                <textarea id="notesInput" rows="4" class="w-full resize-y rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" placeholder="Follow-up details, contacts, interview notes..."></textarea>
+              </label>
+
+              <p id="formError" class="mb-4 hidden rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700"></p>
+              <button class="w-full rounded-md bg-clay px-4 py-3 text-sm font-bold text-white transition hover:bg-[#955231]">Save application</button>
+            </form>
+
+            <form id="reminderForm" class="rounded-lg border border-black/10 bg-white p-5 shadow-sm">
+              <h2 class="mb-5 text-xl font-bold">Add reminder</h2>
+
+              <label class="mb-4 block">
+                <span class="mb-1 block text-sm font-semibold">Application</span>
+                <select id="reminderApplicationInput" required class="w-full rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20"></select>
+              </label>
+
+              <label class="mb-4 block">
+                <span class="mb-1 block text-sm font-semibold">Date and time</span>
+                <input id="reminderDateInput" type="datetime-local" required class="w-full rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" />
+              </label>
+
+              <label class="mb-4 block">
+                <span class="mb-1 block text-sm font-semibold">Message</span>
+                <textarea id="reminderMessageInput" rows="3" required class="w-full resize-y rounded-md border border-black/15 px-3 py-2 outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" placeholder="Follow up with recruiter"></textarea>
+              </label>
+
+              <p id="reminderError" class="mb-4 hidden rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700"></p>
+              <button class="w-full rounded-md bg-moss px-4 py-3 text-sm font-bold text-white transition hover:bg-ink">Save reminder</button>
+            </form>
+          </div>
+
+          <div class="min-w-0 space-y-5">
+            <section class="rounded-lg border border-black/10 bg-white shadow-sm">
+              <div class="flex flex-col gap-3 border-b border-black/10 p-4 md:flex-row md:items-center md:justify-between">
+                <h2 class="text-xl font-bold">All applications</h2>
+                <div class="flex flex-col gap-2 sm:flex-row">
+                  <input id="searchInput" class="rounded-md border border-black/15 px-3 py-2 text-sm outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20" placeholder="Search company or role" />
+                  <select id="filterInput" class="rounded-md border border-black/15 px-3 py-2 text-sm outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/20">
+                    <option value="All">All statuses</option>
+                    <option>Applied</option>
+                    <option>Interview</option>
+                    <option>Offer</option>
+                    <option>Rejected</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="applicationList" class="divide-y divide-black/10"></div>
+              <div id="emptyState" class="hidden p-10 text-center">
+                <p class="text-lg font-semibold">No applications found</p>
+                <p class="mt-1 text-sm text-black/55">Add an application or adjust your filters.</p>
+              </div>
+            </section>
+
+            <section class="rounded-lg border border-black/10 bg-white shadow-sm">
+              <div class="border-b border-black/10 p-4">
+                <h2 class="text-xl font-bold">Reminders</h2>
+              </div>
+              <div id="reminderList" class="divide-y divide-black/10"></div>
+              <div id="reminderEmptyState" class="hidden p-8 text-center text-sm text-black/55">No reminders yet.</div>
+            </section>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
